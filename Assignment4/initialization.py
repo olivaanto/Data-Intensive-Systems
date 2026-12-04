@@ -1,5 +1,6 @@
 import pymongo
 import psycopg
+from psycopg import sql
 import csv
 import json
 
@@ -33,6 +34,30 @@ def initialize_replication(pg_cursor):
     pg_cursor.execute("TRUNCATE TABLE replication_log RESTART IDENTITY;")
 
 
+def initialize_transactions_table(pg_cursor):
+    postgres_types = {
+        'Text': 'TEXT',
+        'Integer': 'DOUBLE PRECISION',
+        'Decimal': 'DOUBLE PRECISION',
+        'Date': 'DATE',
+        'Time': 'TIME',
+    }
+
+    columns = [
+        sql.SQL("{} {}").format(
+            sql.Identifier(row['Column_Name'].lower()),
+            sql.SQL(postgres_types[row['Data_Type']]),
+        )
+        for row in dictionary
+    ]
+
+    pg_cursor.execute(
+        sql.SQL("CREATE TABLE IF NOT EXISTS transactions ({})").format(
+            sql.SQL(", ").join(columns)
+        )
+    )
+
+
 def initialize_dbs(postgres_db, pg_cursor, mongo_collection):
     unique_data = {}
 
@@ -50,6 +75,8 @@ def initialize_dbs(postgres_db, pg_cursor, mongo_collection):
     # Export cleaned data to JSON
     with open('output.json', mode='w', encoding='utf-8') as jsonfile:
         json.dump(unique_data, jsonfile, indent=4)
+
+    initialize_transactions_table(pg_cursor)
 
     # Clear previous data
     pg_cursor.execute("DELETE FROM transactions")
