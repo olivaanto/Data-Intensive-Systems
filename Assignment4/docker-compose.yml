@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: assignment4_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: assignment_4 
+    ports:
+      - "5432:5432"
+
+  mongodb:
+    image: mongo:8
+    container_name: assignment4_mongodb
+    ports:
+      - "27017:27017"
