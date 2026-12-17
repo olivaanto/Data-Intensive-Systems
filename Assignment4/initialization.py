@@ -1,11 +1,8 @@
-import pymongo
-import psycopg
 from psycopg import sql
 import csv
 import json
 
 from datetime import datetime
-from decimal import Decimal
 
 from replication import *
 
@@ -130,7 +127,7 @@ def initialize_dbs(postgres_db, pg_cursor, mongo_collection):
             else:
                 mongo_row[column] = converted_value
 
-        # PostgreSQL: records 1/3 and 2/3
+        # PostgreSQL: records 2/3 and 3/3
         if i % 3 != 0:
             pg_cursor.execute("""
                 INSERT INTO transactions VALUES (
